@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Audio Transcriber</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; }
+        #upload-form { margin-bottom: 20px; }
+        #transcription { white-space: pre-wrap; border: 1px solid #ddd; padding: 10px; min-height: 100px; }
+        #progress { display: none; color: green; }
+        #error { color: red; }
+    </style>
+</head>
+<body>
+    <h1>Audio Transcription App</h1>
+    <form id="upload-form">
+        <input type="file" id="audio-file" accept="audio/*" required>
+        <button type="submit">Transcribe</button>
+    </form>
+    <div id="progress">Transcribing... Please wait.</div>
+    <div id="error"></div>
+    <div id="transcription"></div>
+
+    <script>
+        const form = document.getElementById('upload-form');
+        const progress = document.getElementById('progress');
+        const errorDiv = document.getElementById('error');
+        const transcriptionDiv = document.getElementById('transcription');
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const file = document.getElementById('audio-file').files[0];
+            if (!file) return;
+
+            progress.style.display = 'block';
+            errorDiv.textContent = '';
+            transcriptionDiv.textContent = '';
+
+            const formData = new FormData();
+            formData.append('audio', file);
+
+            try {
+                const response = await fetch('/transcribe', {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await response.json();
+                if (response.ok) {
+                    transcriptionDiv.textContent = data.transcription;
+                } else {
+                    errorDiv.textContent = data.error || 'An error occurred.';
+                }
+            } catch (err) {
+                errorDiv.textContent = 'Network error: ' + err.message;
+            } finally {
+                progress.style.display = 'none';
+            }
+        });
+    </script>
+</body>
+</html>
